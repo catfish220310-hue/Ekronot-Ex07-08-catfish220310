@@ -43,7 +43,7 @@ int BoardRules::generalChecks(Move move, Board& board, int turn)
 }
 
 // Checks if another piece blocks the path of the move
-bool BoardRules::obstructed(Move move, Board& board)
+int BoardRules::obstructed(Move move, Board& board)
 {
     // Get the source and destination coordinates
     int currFile = move.fromFile;
@@ -55,7 +55,7 @@ bool BoardRules::obstructed(Move move, Board& board)
     int jmpFile = (currFile < dstFile) ? 1 : (currFile > dstFile ? -1 : 0);
     int jmpRank = (currRank < dstRank) ? 1 : (currRank > dstRank ? -1 : 0);
 
-    bool obstructed = false;
+    int obstructed = 0;
 
     // Skip the starting square
     currFile += jmpFile;
@@ -67,7 +67,7 @@ bool BoardRules::obstructed(Move move, Board& board)
         // Check if a piece blocks the path
         if (board.getPiece(currFile, currRank) != nullptr)
         {
-            obstructed = true;
+            obstructed = 6;
             break;
         }
 
@@ -150,11 +150,11 @@ static int wouldBeInCheck(Move move, Board& board, int turn)
     // Restore the original destination piece
     board.place(move.dstFile, move.dstRank, dst);
 
-    return inCheck;
+    return inCheck ? 4 : 0;
 }
 
 // Checks if the move puts the opponent's king in check
-static bool check(Move move, Board& board, int turn)
+static int check(Move move, Board& board, int turn)
 {
     return wouldBeInCheck(move, board, !turn);
 }

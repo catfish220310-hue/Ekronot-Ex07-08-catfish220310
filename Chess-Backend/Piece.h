@@ -12,7 +12,7 @@ public:
 	int color() const;
 	char type() const;
 
-	virtual int move(Move move, Board& board) = 0;
+	virtual int move(Move move, Board& board, int turn) = 0;
 protected:
 	char _type;
 	int _color;
