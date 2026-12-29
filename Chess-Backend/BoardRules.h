@@ -1,12 +1,15 @@
 #pragma once
 	
 #include "Board.h"
+#include "Move.h"
 
-class BoardView
+class BoardRules
 { 
 public:
-	static int isStraight(int currFile, int currRank, int dstFile, int dstRank, Board& board);
-	static int isDiagonal(int currFile, int currRank, int dstFile, int dstRank, Board& board);
-	static int generalChecks(int currFile, int currRank, int dstFile, int dstRank, int turn);
-	static bool isPathClear(int currFile, int currRank, int dstFile, int dstRank, Board& board);
+	static int isStraight(Move move, Board& board);
+	static int isDiagonal(Move move, Board& board);
+	static int generalChecks(Move move, Board& board, int turn);
+	static bool obstructed(Move move, Board& board);
+	static bool wouldBeInCheck(Move move, Board& board, int turn);
+	static bool check(Move move, Board& board, int turn);
 };

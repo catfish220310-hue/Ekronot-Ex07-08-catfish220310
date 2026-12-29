@@ -12,7 +12,7 @@ public:
 	~Board();
 	Piece* getPiece(int File, int Rank);
 	void move(int currFile, int currRank, int dstFile, int dstRank);
+	void place(int file, int rank, Piece* piece);
 private:
-	Piece *_boardByPieces[FILES][RANKS];
-	char _boardByChars[66];
+	Piece *_board[FILES][RANKS];
 };
