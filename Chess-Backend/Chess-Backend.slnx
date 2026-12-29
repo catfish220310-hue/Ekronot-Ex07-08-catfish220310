@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="Chess-Backend.vcxproj" />
+  <Project Path="Chess-Backend.vcxproj" Id="e987f5dd-ac78-4ea1-8923-7bd7fb872d30" />
 </Solution>
