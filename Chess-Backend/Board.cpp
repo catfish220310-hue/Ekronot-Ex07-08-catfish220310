@@ -1,10 +1,7 @@
 #include "Board.h"
 #include "King.h"
 #include "Rook.h"
-#include "Knight.h"
-#include "Bishop.h"
-#include "Queen.h"
-#include "Pawn.h"
+
 
 // Constructor - initializes the chess board
 Board::Board(int firstPlayer)
@@ -20,30 +17,15 @@ Board::Board(int firstPlayer)
 
     // Place player 0's main pieces
     _board[0][0] = new Rook(0);
-    _board[0][1] = new Knight(0);
-    _board[0][2] = new Bishop(0);
-    _board[0][3] = new Queen(0);
-    _board[0][4] = new King(0);
-    _board[0][5] = new Bishop(0);
-    _board[0][6] = new Knight(0);
-    _board[0][7] = new Rook(0);
+    _board[4][0] = new King(0);
+    _board[7][0] = new Rook(0);
 
     // Place player 1's main pieces
-    _board[7][0] = new Rook(1);
-    _board[7][1] = new Knight(1);
-    _board[7][2] = new Bishop(1);
-    _board[7][3] = new Queen(1);
-    _board[7][4] = new King(1);
-    _board[7][5] = new Bishop(1);
-    _board[7][6] = new Knight(1);
+    _board[0][7] = new Rook(1);
+    _board[4][7] = new King(1);
     _board[7][7] = new Rook(1);
 
-    // Place the pawns of both players
-    for (int c = 0; c < FILES; ++c)
-    {
-        _board[1][c] = new Pawn(0);
-        _board[6][c] = new Pawn(1);
-    }
+  
 }
 
 // Destructor - frees the allocated memory of all pieces

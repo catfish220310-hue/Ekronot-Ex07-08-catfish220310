@@ -1,5 +1,6 @@
 #include "BoardRules.h"
 #include "Piece.h"
+bool rookLine(int File, int Rank, Board& board);
 
 // Performs general validation checks on the move
 int BoardRules::generalChecks(Move move, Board& board, int turn)
@@ -110,7 +111,7 @@ int diagonal(int currFile, int currRank, int dstFile, int dstRank)
 }
 
 // Simulates a move to check if the player's king would be threatened
-static int wouldBeInCheck(Move move, Board& board, int turn)
+int BoardRules::wouldBeInCheck(Move move, Board& board, int turn)
 {
     // Save the destination piece before making the move
     Piece* dst = board.getPiece(move.dstFile, move.dstRank);
@@ -119,7 +120,7 @@ static int wouldBeInCheck(Move move, Board& board, int turn)
     board.move(move.fromFile, move.fromRank, move.dstFile, move.dstRank);
 
     // Determine which king to search for
-    char targetKing = (turn) ? 'K' : 'k';
+    char targetKing = (turn) ? 'k' : 'K';
     int kingFile = -1;
     int kingRank = -1;
 
@@ -154,9 +155,9 @@ static int wouldBeInCheck(Move move, Board& board, int turn)
 }
 
 // Checks if the move puts the opponent's king in check
-static int check(Move move, Board& board, int turn)
+int BoardRules::check(Move move, Board& board, int turn)
 {
-    return wouldBeInCheck(move, board, !turn);
+    return wouldBeInCheck(move, board, !turn) ? 1 : 0;
 }
 
 // Store the eight possible directions around the king
@@ -175,8 +176,8 @@ bool rookLine(int File, int Rank, Board& board)
     int color = board.getPiece(File, Rank)->color();
 
     // Determine the enemy piece symbols
-    char rook = (color) ? 'r' : 'R';
-    char king = (color) ? 'k' : 'K';
+    char rook = (color) ? 'R' : 'r';
+    char king = (color) ? 'K' : 'k';
 
     // Check all eight directions
     for (int i = 0; i < 8; i++)
