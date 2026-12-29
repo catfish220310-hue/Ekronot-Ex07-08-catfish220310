@@ -30,7 +30,7 @@ int BoardRules::generalChecks(Move move, Board& board, int turn)
 	return 0;
 }
 
-bool BoardRules::obstructed(Move move, Board& board)
+int BoardRules::obstructed(Move move, Board& board)
 {
 	int currFile = move.fromFile;
 	int dstFile = move.dstFile;
@@ -40,7 +40,7 @@ bool BoardRules::obstructed(Move move, Board& board)
 	int jmpFile = (currFile < dstFile) ? 1 : (currFile > dstFile ? -1 : 0);
 	int jmpRank = (currRank < dstRank) ? 1 : (currRank > dstRank ? -1 : 0);
 
-	bool obstructed = false;
+	int obstructed = 0;
 
 	currFile += jmpFile;
 	currRank += jmpRank;
@@ -49,7 +49,7 @@ bool BoardRules::obstructed(Move move, Board& board)
 	{
 		if (board.getPiece(currFile, currRank) != nullptr)
 		{
-			obstructed = true;
+			obstructed = 6;
 			break;
 		}
 		currFile += jmpFile;
@@ -110,10 +110,10 @@ static int wouldBeInCheck(Move move, Board& board, int turn)
 	board.move(move.dstFile, move.dstRank, move.fromFile, move.fromRank);
 	board.place(move.dstFile, move.dstRank, dst);
 
-	return inCheck;
+	return inCheck ? 4 : 0;
 }
 
-static bool check(Move move, Board& board, int turn)
+static int check(Move move, Board& board, int turn)
 {
 	return wouldBeInCheck(move, board, !turn);
 }
