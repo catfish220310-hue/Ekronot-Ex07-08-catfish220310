@@ -11,6 +11,7 @@ in order to read and write information from and to the Backend
 #include <string.h>
 #include <thread>
 #include <chrono>
+#include "Game.h"
 
 using std::cout;
 using std::endl;
@@ -48,28 +49,28 @@ void main()
 
 	char msgToGraphics[1024];
 	// msgToGraphics should contain the board string accord the protocol
-	// YOUR CODE
+	Game game = Game();
 
-	strcpy_s(msgToGraphics, "rnbqkbnrpppppppp################################PPPPPPPPRNBQKBNR0"); // just example...
+	strcpy(msgToGraphics, "rnbqkbnrpppppppp################################PPPPPPPPRNBQKBNR0"); // just example...
 	
-	p.sendMessageToGraphics(msgToGraphics);   // send the board string
+	p.sendMessageToGraphics(msgToGraphics);   
 
 	// get message from graphics
 	string msgFromGraphics = p.getMessageFromGraphics();
 
 	while (msgFromGraphics != "quit")
 	{
+		msgFromGraphics = p.getMessageFromGraphics();
+
+		int code = game.play(msgFromGraphics);
+		char ch = static_cast<char>('0' + code); 
 		// should handle the string the sent from graphics
 		// according the protocol. Ex: e2e4           (move e2 to e4)
 		
+		char reply[2] = { ch, '\0' };
 		// YOUR CODE
-		strcpy_s(msgToGraphics, "YOUR CODE"); // msgToGraphics should contain the result of the operation
+		strcpy(msgToGraphics, reply); // msgToGraphics should contain the result of the operation
 
-		/******* JUST FOR EREZ DEBUGGING ******/
-		int r = rand() % 10; // just for debugging......
-		msgToGraphics[0] = (char)(1 + '0');
-		msgToGraphics[1] = 0;
-		/******* JUST FOR EREZ DEBUGGING ******/
 
 
 		// return result to graphics		

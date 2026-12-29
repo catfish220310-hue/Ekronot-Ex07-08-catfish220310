@@ -2,14 +2,19 @@
 
 #include <vector>
 #include "move.h"
+#include "Board.h"
+#include <string.h>
+
 
 class Game
 {
 public:
+	Game();
 	void initGame();
-	void play();
+	int play(std::string move);
+	void incTurn();
 private:
-	bool _board;
+	Board _board;
 	int _turn;
-	vector<move> _moveHistory;
+	std::vector<Move> _moveHistory;
 };
