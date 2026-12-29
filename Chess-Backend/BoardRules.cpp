@@ -1,163 +1,230 @@
 #include "BoardRules.h"
 #include "Piece.h"
 
+// Performs general validation checks on the move
 int BoardRules::generalChecks(Move move, Board& board, int turn)
 {
-	int currFile = move.fromFile;
-	int dstFile = move.dstFile;
-	int currRank = move.fromRank;
-	int dstRank = move.dstRank;
+    // Get the source and destination coordinates
+    int currFile = move.fromFile;
+    int dstFile = move.dstFile;
+    int currRank = move.fromRank;
+    int dstRank = move.dstRank;
 
-	const Piece* src = board.getPiece(move.fromFile, move.fromRank);
-	const Piece* dst = board.getPiece(dstFile, dstRank);
+    // Get the pieces at the source and destination
+    const Piece* src = board.getPiece(move.fromFile, move.fromRank);
+    const Piece* dst = board.getPiece(dstFile, dstRank);
 
-	if (dstFile > 7 || dstRank > 7 || dstFile < 0 || dstRank < 0)
-	{
-		return 5;
-	}
-	if (currFile == dstFile && currRank == dstRank)
-	{
-		return 7;
-	}
-	if (src == nullptr || (dst != nullptr && ((src->color() == 0) == (dst->color() == 0))))
-	{
-		return 2;
-	}
-	if (src != nullptr && dst != nullptr &&	((src->color() == 0) == (dst->color() == 0)))
-	{
-		return 3;
-	}
-	return 0;
+    // Check if the destination is outside the board
+    if (dstFile > 7 || dstRank > 7 || dstFile < 0 || dstRank < 0)
+    {
+        return 5;
+    }
+
+    // Check if the source and destination are the same
+    if (currFile == dstFile && currRank == dstRank)
+    {
+        return 7;
+    }
+
+    // Check if the source is empty or both pieces have the same color
+    if (src == nullptr || (dst != nullptr && ((src->color() == 0) == (dst->color() == 0))))
+    {
+        return 2;
+    }
+
+    // Check if the destination contains a piece of the same color
+    if (src != nullptr && dst != nullptr && ((src->color() == 0) == (dst->color() == 0)))
+    {
+        return 3;
+    }
+
+    // All general checks passed
+    return 0;
 }
 
+// Checks if another piece blocks the path of the move
 bool BoardRules::obstructed(Move move, Board& board)
 {
-	int currFile = move.fromFile;
-	int dstFile = move.dstFile;
-	int currRank = move.fromRank;
-	int dstRank = move.dstRank;
+    // Get the source and destination coordinates
+    int currFile = move.fromFile;
+    int dstFile = move.dstFile;
+    int currRank = move.fromRank;
+    int dstRank = move.dstRank;
 
-	int jmpFile = (currFile < dstFile) ? 1 : (currFile > dstFile ? -1 : 0);
-	int jmpRank = (currRank < dstRank) ? 1 : (currRank > dstRank ? -1 : 0);
+    // Calculate the movement direction for each axis
+    int jmpFile = (currFile < dstFile) ? 1 : (currFile > dstFile ? -1 : 0);
+    int jmpRank = (currRank < dstRank) ? 1 : (currRank > dstRank ? -1 : 0);
 
-	bool obstructed = false;
+    bool obstructed = false;
 
-	currFile += jmpFile;
-	currRank += jmpRank;
+    // Skip the starting square
+    currFile += jmpFile;
+    currRank += jmpRank;
 
-	while (currFile != dstFile || currRank != dstRank)
-	{
-		if (board.getPiece(currFile, currRank) != nullptr)
-		{
-			obstructed = true;
-			break;
-		}
-		currFile += jmpFile;
-		currRank += jmpRank;
-	}
+    // Check all squares between the source and destination
+    while (currFile != dstFile || currRank != dstRank)
+    {
+        // Check if a piece blocks the path
+        if (board.getPiece(currFile, currRank) != nullptr)
+        {
+            obstructed = true;
+            break;
+        }
 
-	return obstructed;
+        // Move to the next square
+        currFile += jmpFile;
+        currRank += jmpRank;
+    }
+
+    return obstructed;
 }
 
+// Checks if the move is horizontal or vertical
 int BoardRules::isStraight(Move move, Board& board)
 {
-	bool straight = (move.fromFile - move.dstFile == 0) || (move.fromRank - move.dstRank == 0);
-	if (!straight)
-	{
-		return 6;
-	}
+    bool straight = (move.fromFile - move.dstFile == 0) ||
+        (move.fromRank - move.dstRank == 0);
 
-	return 0;
+    // Return an error if the move is not straight
+    if (!straight)
+    {
+        return 6;
+    }
+
+    return 0;
 }
 
+// Checks if the move follows one diagonal direction
 int diagonal(int currFile, int currRank, int dstFile, int dstRank)
 {
-	bool diagonal = (currFile - dstFile) == (currRank - dstRank);
-	if (!diagonal)
-	{
-		return 6;
-	}
+    // Compare the changes in file and rank
+    bool diagonal = (currFile - dstFile) == (currRank - dstRank);
 
-	return 0;
+    // Return an error if the condition is not met
+    if (!diagonal)
+    {
+        return 6;
+    }
+
+    return 0;
 }
 
+// Simulates a move to check if the player's king would be threatened
 static int wouldBeInCheck(Move move, Board& board, int turn)
 {
-	Piece* dst = board.getPiece(move.dstFile, move.dstRank);
-	board.move(move.fromFile, move.fromRank, move.dstFile, move.dstRank);
+    // Save the destination piece before making the move
+    Piece* dst = board.getPiece(move.dstFile, move.dstRank);
 
-	char targetKing = (turn) ? 'K' : 'k';
-	int kingFile = -1;
-	int kingRank = -1;
+    // Temporarily perform the move
+    board.move(move.fromFile, move.fromRank, move.dstFile, move.dstRank);
 
-	for (int i = 0; i < 8 && kingFile == -1; i++)
-	{
-		for (int j = 0; j < 8; j++)
-		{
-			Piece* curr = board.getPiece(i, j);
-			if (curr != nullptr && curr->type() == targetKing)
-			{
-				kingFile = i;
-				kingRank = j;
-				break;
-			}
-		}
-	}
+    // Determine which king to search for
+    char targetKing = (turn) ? 'K' : 'k';
+    int kingFile = -1;
+    int kingRank = -1;
 
-	bool inCheck = false;
-	inCheck = rookLine(kingFile, kingRank, board);
+    // Search the board for the player's king
+    for (int i = 0; i < 8 && kingFile == -1; i++)
+    {
+        for (int j = 0; j < 8; j++)
+        {
+            Piece* curr = board.getPiece(i, j);
 
-	board.move(move.dstFile, move.dstRank, move.fromFile, move.fromRank);
-	board.place(move.dstFile, move.dstRank, dst);
+            // Save the king's position once found
+            if (curr != nullptr && curr->type() == targetKing)
+            {
+                kingFile = i;
+                kingRank = j;
+                break;
+            }
+        }
+    }
 
-	return inCheck;
+    // Check for threats from enemy rooks and the enemy king
+    bool inCheck = false;
+    inCheck = rookLine(kingFile, kingRank, board);
+
+    // Undo the temporary move
+    board.move(move.dstFile, move.dstRank, move.fromFile, move.fromRank);
+
+    // Restore the original destination piece
+    board.place(move.dstFile, move.dstRank, dst);
+
+    return inCheck;
 }
 
+// Checks if the move puts the opponent's king in check
 static bool check(Move move, Board& board, int turn)
 {
-	return wouldBeInCheck(move, board, !turn);
+    return wouldBeInCheck(move, board, !turn);
 }
 
-int rookLines[8][2] = { { 1,0 },{ 0, 1 },{ -1, 0 },{ 0,-1 },{ 1,1 },{ -1,1 },{ 1,-1 },{-1,-1} };
+// Store the eight possible directions around the king
+// The first four are straight and the last four are diagonal
+int rookLines[8][2] = {
+    { 1, 0 }, { 0, 1 }, { -1, 0 }, { 0, -1 },
+    { 1, 1 }, { -1, 1 }, { 1, -1 }, { -1, -1 }
+};
+
+// Checks for threats from enemy rooks and the enemy king
 bool rookLine(int File, int Rank, Board& board)
 {
-	const Piece* curr;
-	int color = board.getPiece(File, Rank)->color();
-	char rook = (color) ? 'r' : 'R';
-	char king = (color) ? 'k' : 'K';
+    const Piece* curr;
 
-	for (int i = 0; i < 8; i++)
-	{
-		int jmpFile = rookLines[i][0];
-		int jmpRank = rookLines[i][1];
+    // Get the color of the king
+    int color = board.getPiece(File, Rank)->color();
 
-		int tmpFile = File + jmpFile;
-		int tmpRank = Rank + jmpRank;
-		bool firstStep = true;	
+    // Determine the enemy piece symbols
+    char rook = (color) ? 'r' : 'R';
+    char king = (color) ? 'k' : 'K';
 
-		while (tmpFile >= 0 && tmpFile < 8 && tmpRank >= 0 && tmpRank < 8)
-		{
-			curr = board.getPiece(tmpFile, tmpRank);
-			if (curr)
-			{
-				if (i < 4)
-				{
-					if (curr->type() == rook)
-					{
-						return true;
-					}
-				}
-				if (firstStep && curr->type() == king)
-				{
-					return true;
-				}
-				break; 
-			}
+    // Check all eight directions
+    for (int i = 0; i < 8; i++)
+    {
+        // Get the current direction
+        int jmpFile = rookLines[i][0];
+        int jmpRank = rookLines[i][1];
 
-			tmpFile += jmpFile;
-			tmpRank += jmpRank;
-			firstStep = false;
-		}
-	}
-	return false;
+        // Start from the square next to the king
+        int tmpFile = File + jmpFile;
+        int tmpRank = Rank + jmpRank;
+        bool firstStep = true;
+
+        // Continue searching while inside the board
+        while (tmpFile >= 0 && tmpFile < 8 &&
+            tmpRank >= 0 && tmpRank < 8)
+        {
+            curr = board.getPiece(tmpFile, tmpRank);
+
+            // Check if the current square contains a piece
+            if (curr)
+            {
+                // Check for an enemy rook in straight directions
+                if (i < 4)
+                {
+                    if (curr->type() == rook)
+                    {
+                        return true;
+                    }
+                }
+
+                // Check if the enemy king is one square away
+                if (firstStep && curr->type() == king)
+                {
+                    return true;
+                }
+
+                // The current piece blocks further searching
+                break;
+            }
+
+            // Continue to the next square in the same direction
+            tmpFile += jmpFile;
+            tmpRank += jmpRank;
+            firstStep = false;
+        }
+    }
+
+    // No threats were found in the checked directions
+    return false;
 }
