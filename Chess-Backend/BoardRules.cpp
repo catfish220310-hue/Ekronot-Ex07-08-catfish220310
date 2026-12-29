@@ -28,7 +28,7 @@ int BoardRules::generalChecks(Move move, Board& board, int turn)
     }
 
     // Check if the source is empty or both pieces have the same color
-    if (src == nullptr || (dst != nullptr && ((src->color() == 0) == (dst->color() == 0))))
+    if (src == nullptr || src->color() != turn)
     {
         return 2;
     }
