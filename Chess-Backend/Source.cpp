@@ -51,7 +51,7 @@ void main()
 	// msgToGraphics should contain the board string accord the protocol
 	Game game = Game();
 
-	strcpy(msgToGraphics, "rnbqkbnrpppppppp################################PPPPPPPPRNBQKBNR0"); // just example...
+	strcpy_s(msgToGraphics, "r###k##r################################################R###K##R0"); // just example...
 	
 	p.sendMessageToGraphics(msgToGraphics);   
 
@@ -60,7 +60,7 @@ void main()
 
 	while (msgFromGraphics != "quit")
 	{
-		msgFromGraphics = p.getMessageFromGraphics();
+		
 
 		int code = game.play(msgFromGraphics);
 		char ch = static_cast<char>('0' + code); 
@@ -69,7 +69,7 @@ void main()
 		
 		char reply[2] = { ch, '\0' };
 		// YOUR CODE
-		strcpy(msgToGraphics, reply); // msgToGraphics should contain the result of the operation
+		strcpy_s(msgToGraphics, reply); // msgToGraphics should contain the result of the operation
 
 
 
