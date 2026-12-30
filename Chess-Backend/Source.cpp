@@ -51,7 +51,7 @@ void main()
 	// msgToGraphics should contain the board string accord the protocol
 	Game game = Game();
 
-	strcpy_s(msgToGraphics, "r###k##r################################################R###K##R0"); // just example...
+	strcpy_s(msgToGraphics, "r#bqkb#r################################################R#BQKB#R0"); // just example...
 	
 	p.sendMessageToGraphics(msgToGraphics);   
 

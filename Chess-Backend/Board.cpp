@@ -1,7 +1,8 @@
 #include "Board.h"
 #include "King.h"
 #include "Rook.h"
-
+#include "Bishop.h"
+#include "Queen.h"
 
 // Constructor - initializes the chess board
 Board::Board(int firstPlayer)
@@ -17,12 +18,18 @@ Board::Board(int firstPlayer)
 
     // Place player 0's main pieces
     _board[0][0] = new Rook(0);
+    _board[2][0] = new Bishop(0);
+    _board[3][0] = new Queen(0);
     _board[4][0] = new King(0);
+    _board[5][0] = new Bishop(0);
     _board[7][0] = new Rook(0);
 
     // Place player 1's main pieces
     _board[0][7] = new Rook(1);
+    _board[2][7] = new Bishop(1);
+    _board[3][7] = new Queen(1);
     _board[4][7] = new King(1);
+    _board[5][7] = new Bishop(1);
     _board[7][7] = new Rook(1);
 
   

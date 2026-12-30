@@ -1,6 +1,87 @@
 #include "BoardRules.h"
 #include "Piece.h"
-bool rookLine(int File, int Rank, Board& board);
+
+// Store the eight possible directions around the king
+// The first four are straight and the last four are diagonal
+int directions[8][2] = {
+    { 1, 0 },{ 0, 1 },{ -1, 0 },{ 0, -1 },
+    { 1, 1 },{ -1, 1 },{ 1, -1 },{ -1, -1 }
+};
+
+// Checks for threats from enemy rooks and the enemy king
+bool linesOfAttack(int File, int Rank, Board& board)
+{
+    const Piece* curr;
+
+    // Get the color of the king
+    int color = board.getPiece(File, Rank)->color();
+    
+    // Determine the enemy piece symbols
+    char rook = (color) ? 'r' : 'R';
+    char king = (color) ? 'k' : 'K';
+    char bishop = (color) ? 'b' : 'B';
+    char queen = (color) ? 'q' : 'Q';
+
+    const Piece* kingPiece = board.getPiece(File, Rank);
+
+    // Check all eight directions
+    for (int i = 0; i < 8; i++)
+    {
+        // Get the current direction
+        int jmpFile = directions[i][0];
+        int jmpRank = directions[i][1];
+
+        // Start from the square next to the king
+        int tmpFile = File + jmpFile;
+        int tmpRank = Rank + jmpRank;
+        bool firstStep = true;
+
+        // Continue searching while inside the board
+        while (tmpFile >= 0 && tmpFile < 8 &&
+            tmpRank >= 0 && tmpRank < 8)
+        {
+            curr = board.getPiece(tmpFile, tmpRank);
+
+            // Check if the current square contains a piece
+            if (curr)
+            {
+                // Check for an enemy rook in straight directions
+                if (curr->type() == rook && i < 4)
+                {
+                    return true;
+                }
+
+                // Check if the enemy king is one square away
+                if (firstStep && curr->type() == king)
+                {
+                    return true;
+                }
+
+                //check for an enemy bishop 
+                if (curr->type() == bishop && i >= 4)
+                {
+                    return true;
+                }
+
+                //check for enemy queen
+                if (curr->type() == queen)
+                {
+                    return true;
+                }
+                // The current piece blocks further searching
+                break;
+            }
+
+            // Continue to the next square in the same direction
+            tmpFile += jmpFile;
+            tmpRank += jmpRank;
+            firstStep = false;
+        }
+    }
+
+    // No threats were found in the checked directions
+    return false;
+}
 
 // Performs general validation checks on the move
 int BoardRules::generalChecks(Move move, Board& board, int turn)
@@ -81,7 +162,7 @@ int BoardRules::obstructed(Move move, Board& board)
 }
 
 // Checks if the move is horizontal or vertical
-int BoardRules::isStraight(Move move, Board& board)
+int BoardRules::isStraight(Move move)
 {
     bool straight = (move.fromFile - move.dstFile == 0) ||
         (move.fromRank - move.dstRank == 0);
@@ -96,10 +177,10 @@ int BoardRules::isStraight(Move move, Board& board)
 }
 
 // Checks if the move follows one diagonal direction
-int diagonal(int currFile, int currRank, int dstFile, int dstRank)
+int BoardRules::isDiagonal(Move move)
 {
     // Compare the changes in file and rank
-    bool diagonal = (currFile - dstFile) == (currRank - dstRank);
+    bool diagonal = (move.fromFile - move.dstFile) && (move.fromRank - move.dstRank);
 
     // Return an error if the condition is not met
     if (!diagonal)
@@ -120,7 +201,7 @@ int BoardRules::wouldBeInCheck(Move move, Board& board, int turn)
     board.move(move.fromFile, move.fromRank, move.dstFile, move.dstRank);
 
     // Determine which king to search for
-    char targetKing = (turn) ? 'k' : 'K';
+    char targetKing = (turn) ? 'K' : 'k';
     int kingFile = -1;
     int kingRank = -1;
 
@@ -140,10 +221,10 @@ int BoardRules::wouldBeInCheck(Move move, Board& board, int turn)
             }
         }
     }
-
+    
     // Check for threats from enemy rooks and the enemy king
     bool inCheck = false;
-    inCheck = rookLine(kingFile, kingRank, board);
+    inCheck =  linesOfAttack(kingFile, kingRank, board);
 
     // Undo the temporary move
     board.move(move.dstFile, move.dstRank, move.fromFile, move.fromRank);
@@ -160,72 +241,8 @@ int BoardRules::check(Move move, Board& board, int turn)
     return wouldBeInCheck(move, board, !turn) ? 1 : 0;
 }
 
-// Store the eight possible directions around the king
-// The first four are straight and the last four are diagonal
-int rookLines[8][2] = {
-    { 1, 0 }, { 0, 1 }, { -1, 0 }, { 0, -1 },
-    { 1, 1 }, { -1, 1 }, { 1, -1 }, { -1, -1 }
-};
-
-// Checks for threats from enemy rooks and the enemy king
-bool rookLine(int File, int Rank, Board& board)
+int BoardRules::mate(Move move, Board& board)
 {
-    const Piece* curr;
-
-    // Get the color of the king
-    int color = board.getPiece(File, Rank)->color();
-
-    // Determine the enemy piece symbols
-    char rook = (color) ? 'R' : 'r';
-    char king = (color) ? 'K' : 'k';
-
-    // Check all eight directions
-    for (int i = 0; i < 8; i++)
-    {
-        // Get the current direction
-        int jmpFile = rookLines[i][0];
-        int jmpRank = rookLines[i][1];
-
-        // Start from the square next to the king
-        int tmpFile = File + jmpFile;
-        int tmpRank = Rank + jmpRank;
-        bool firstStep = true;
-
-        // Continue searching while inside the board
-        while (tmpFile >= 0 && tmpFile < 8 &&
-            tmpRank >= 0 && tmpRank < 8)
-        {
-            curr = board.getPiece(tmpFile, tmpRank);
-
-            // Check if the current square contains a piece
-            if (curr)
-            {
-                // Check for an enemy rook in straight directions
-                if (i < 4)
-                {
-                    if (curr->type() == rook)
-                    {
-                        return true;
-                    }
-                }
-
-                // Check if the enemy king is one square away
-                if (firstStep && curr->type() == king)
-                {
-                    return true;
-                }
-
-                // The current piece blocks further searching
-                break;
-            }
-
-            // Continue to the next square in the same direction
-            tmpFile += jmpFile;
-            tmpRank += jmpRank;
-            firstStep = false;
-        }
-    }
-
-    // No threats were found in the checked directions
-    return false;
+    return 1;
+    //TODO
 }

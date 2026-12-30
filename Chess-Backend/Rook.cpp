@@ -19,7 +19,7 @@ int Rook::move(Move move, Board& board, int turn)
     }
 
     // Check if the rook moves horizontally or vertically
-    check = BoardRules::isStraight(move, board);
+    check = BoardRules::isStraight(move);
     if (check)
     {
         return check;
